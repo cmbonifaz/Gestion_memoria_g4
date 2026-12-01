@@ -843,45 +843,6 @@ export function useMemoryController() {
     const pMetrics = pagingResult.metrics;
 
     const contiguousScore = Math.round(cMetrics.utilizationPct);
-    const swappingScore = Math.round(
-      Math.max(
-        15,
-        Math.min(100, swappingMetrics.ramUsagePct - swappingMetrics.swapOutCount * 5)
-      )
-    );
-    const pagingScore = Math.round(
-      Math.max(
-        0,
-        Math.min(
-          100,
-          100 -
-            (pMetrics.allocatedBytes > 0
-              ? (pMetrics.internalFragmentationBytes / pMetrics.allocatedBytes) * 100
-              : 0)
-        )
-      )
-    );
-    const segDenom =
-      segmentationResult.totalLimitBytes +
-      segmentationResult.externalFreeGapsBytes;
-    const segScore = Math.round(
-      segDenom > 0
-        ? (segmentationResult.totalLimitBytes / segDenom) * 100
-        : 100
-    );
-    const combTotalAlloc = combinedConfig.segments.reduce(
-      (acc, s) => acc + s.pages.length * combinedConfig.pageSize,
-      0
-    );
-    const combScore = Math.round(
-      combTotalAlloc > 0
-        ? Math.max(
-            0,
-            100 - (combinedResult.totalInternalFragBytes / combTotalAlloc) * 100
-          )
-        : 100
-    );
-
     const rows = [
       {
         id: "contiguous" as TechniqueId,
@@ -891,7 +852,6 @@ export function useMemoryController() {
         externalFrag: "Sí",
         internalFrag: "Puede existir",
         purpose: "Simplicidad en bloques continuos.",
-        efficiencyScore: contiguousScore,
         liveSummary: `${contiguousScore}% RAM útil, ${cMetrics.freeHoleCount} hueco(s)`,
       },
       {
@@ -902,7 +862,6 @@ export function useMemoryController() {
         externalFrag: "Depende",
         internalFrag: "Depende",
         purpose: "Aliviar RAM vía intercambio.",
-        efficiencyScore: swappingScore,
         liveSummary: `${swappingMetrics.usedRamGB}/${swappingMetrics.totalRamGB} GB RAM, ${swappingMetrics.swapOutCount} swap-out`,
       },
       {
@@ -913,7 +872,6 @@ export function useMemoryController() {
         externalFrag: "No",
         internalFrag: "Sí",
         purpose: "Evitar fragmentación externa (bloques fijos).",
-        efficiencyScore: pagingScore,
         liveSummary: `${pMetrics.internalFragmentationBytes} B internos, ${pMetrics.presentPagesCount}/${pMetrics.numPages} págs`,
       },
       {
@@ -924,7 +882,6 @@ export function useMemoryController() {
         externalFrag: "Sí",
         internalFrag: "No",
         purpose: "Proteger unidades lógicas variables.",
-        efficiencyScore: segScore,
         liveSummary: `${segmentationConfig.segments.length} segmentos, ${segmentationResult.gapCount} hueco(s) ext.`,
       },
       {
@@ -935,12 +892,11 @@ export function useMemoryController() {
         externalFrag: "No",
         internalFrag: "Sí",
         purpose: "Unir organización lógica y asignación física.",
-        efficiencyScore: combScore,
         liveSummary: `${combinedConfig.segments.length} segmentos, ${combinedResult.usedFramesCount} marcos usados`,
       },
     ];
 
-    const conclusion = `Con los parámetros activos: Contigua aprovecha el ${contiguousScore}% de la RAM con ${cMetrics.freeHoleCount} ${cMetrics.freeHoleCount === 1 ? "hueco" : "huecos"} (${cMetrics.externalFragmentationMB} MB de fragmentación externa); Swapping ocupa ${swappingMetrics.usedRamGB} de ${swappingMetrics.totalRamGB} GB (${swappingMetrics.swapOutCount} ${swappingMetrics.swapOutCount === 1 ? "salida" : "salidas"} a disco); Paginación elimina la fragmentación externa con ${pMetrics.internalFragmentationBytes} bytes de fragmentación interna; Segmentación protege ${segmentationConfig.segments.length} unidades lógicas mediante base y límite; y la Técnica Combinada alcanza ${combScore}% de aprovechamiento físico uniendo segmentos lógicos y páginas fijas.`;
+    const conclusion = `Con los parámetros activos: Contigua aprovecha el ${contiguousScore}% de la RAM con ${cMetrics.freeHoleCount} ${cMetrics.freeHoleCount === 1 ? "hueco" : "huecos"} (${cMetrics.externalFragmentationMB} MB de fragmentación externa); Swapping ocupa ${swappingMetrics.usedRamGB} de ${swappingMetrics.totalRamGB} GB (${swappingMetrics.swapOutCount} ${swappingMetrics.swapOutCount === 1 ? "salida" : "salidas"} a disco); Paginación elimina la fragmentación externa con ${pMetrics.internalFragmentationBytes} bytes de fragmentación interna; Segmentación protege ${segmentationConfig.segments.length} unidades lógicas mediante base y límite; y la Técnica Combinada utiliza ${combinedResult.usedFramesCount} marcos y presenta ${combinedResult.totalInternalFragBytes} bytes de fragmentación interna. Estos indicadores describen escenarios distintos y no permiten ordenar las técnicas por eficiencia.`;
 
     return {
       rows,

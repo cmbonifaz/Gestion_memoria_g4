@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { MemoryComparisonSummary, TechniqueId } from "@/models/types";
 
@@ -47,7 +46,7 @@ export function ComparisonView({
           Comparación entre técnicas y fórmulas de traducción
         </h2>
         <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-          Resumen estructural y aprovechamiento calculado sobre los escenarios activos.
+          Resumen de las técnicas y sus indicadores individuales. Los escenarios y las métricas son distintos; no constituyen una clasificación de eficiencia.
         </p>
       </div>
 
@@ -95,11 +94,11 @@ export function ComparisonView({
         </table>
       </div>
 
-      {/* Fórmulas + Eficiencia + Conclusión */}
+      {/* Fórmulas + Conclusión */}
       <div className="overflow-hidden rounded-lg border border-[var(--border-rule)] bg-[var(--surface-panel)]">
         <div className="grid divide-y divide-[var(--border-rule)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
           {/* Fórmulas */}
-          <div className="min-w-0 p-5 lg:col-span-5">
+          <div className="min-w-0 p-5 lg:col-span-7">
             <h3 className="mb-3 text-sm font-bold text-[var(--ink-primary)]">
               Fórmulas de traducción
             </h3>
@@ -131,35 +130,8 @@ export function ComparisonView({
             </div>
           </div>
 
-          {/* Aprovechamiento */}
-          <div className="min-w-0 p-5 lg:col-span-4">
-            <h3 className="mb-3 text-sm font-bold text-[var(--ink-primary)]">
-              Aprovechamiento en simulación (%)
-            </h3>
-            <div className="space-y-3">
-              {rows.map((row) => (
-                <div key={row.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-primary)]">
-                    <span>{row.shortName}</span>
-                    <span className="font-mono-code text-[11px] text-[var(--ink-secondary)]">
-                      {row.efficiencyScore}%
-                    </span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-sm bg-[var(--surface-subtle)]">
-                    <motion.div
-                      initial={false}
-                      animate={{ width: `${Math.max(4, row.efficiencyScore)}%` }}
-                      transition={{ duration: 0.25, ease: "easeOut" }}
-                      className="h-full bg-[var(--accent-signal)]"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* Síntesis */}
-          <div className="flex min-w-0 flex-col justify-between bg-[var(--surface-subtle)] p-5 lg:col-span-3">
+          <div className="flex min-w-0 flex-col justify-between bg-[var(--surface-subtle)] p-5 lg:col-span-5">
             <div>
               <h3 className="text-sm font-bold text-[var(--ink-primary)]">
                 Lectura de estado
