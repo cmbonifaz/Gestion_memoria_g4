@@ -329,7 +329,6 @@ export interface TechniqueComparisonRow {
   externalFrag: string;
   internalFrag: string;
   purpose: string;
-  efficiencyScore: number;
   liveSummary: string;
 }
 

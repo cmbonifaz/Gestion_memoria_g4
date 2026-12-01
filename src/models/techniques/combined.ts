@@ -93,7 +93,10 @@ export function translateCombined(
     };
   }
 
-  if (queryOffset < 0 || queryOffset >= pageSize) {
+  if (
+    queryOffset < 0 || queryOffset >= pageSize ||
+    queryPageNumber * pageSize + queryOffset >= segment.sizeBytes
+  ) {
     return {
       status: "invalid-offset",
       segmentId: querySegmentId,
@@ -106,9 +109,9 @@ export function translateCombined(
       steps: [
         `Paso 1: Segmento ${segment.id} (${segment.name}) válido.`,
         `Paso 2: Extraer Página ${queryPageNumber}.`,
-        `Error: Desplazamiento ${queryOffset} debe ser menor que Tamaño_Página (${pageSize}).`,
+        `Error: El desplazamiento debe estar dentro de la página (${pageSize} B) y del segmento (${segment.sizeBytes} B).`,
       ],
-      errorMessage: `Desplazamiento inválido: ${queryOffset} >= ${pageSize} bytes.`,
+      errorMessage: `Dirección inválida: el acceso excede los límites de la página o del segmento.`,
       frameOwners,
       duplicateFrames,
       totalInternalFragBytes,

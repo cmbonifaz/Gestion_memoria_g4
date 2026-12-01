@@ -49,7 +49,7 @@ export function translatePaging(config: PagingConfig): PagingTranslationResult {
 
   const entry = pageTable.find((p) => p.pageNumber === pageNumber);
 
-  if (!entry) {
+  if (!entry || virtualAddress < 0 || virtualAddress >= config.processSizeBytes) {
     return {
       status: "out-of-bounds",
       virtualAddress,
@@ -61,9 +61,9 @@ export function translatePaging(config: PagingConfig): PagingTranslationResult {
       steps: [
         `Paso 1: Página = ⌊${virtualAddress} / ${pageSize}⌋ = ${pageNumber}`,
         `Paso 2: Offset = ${virtualAddress} - (${pageNumber} × ${pageSize}) = ${offset}`,
-        `Paso 3: La página ${pageNumber} excede las ${pageTable.length} páginas del proceso (0 a ${Math.max(0, pageTable.length - 1)}).`,
+        `Paso 3: La dirección debe estar entre 0 y ${config.processSizeBytes - 1} y tener una página válida.`,
       ],
-      errorMessage: `Dirección virtual fuera de rango: la página ${pageNumber} no existe en la tabla de páginas.`,
+      errorMessage: `Dirección virtual fuera de rango: ${virtualAddress} no pertenece al espacio válido del proceso.`,
       metrics,
     };
   }
@@ -112,6 +112,13 @@ export function resolvePageFault(
   config: PagingConfig,
   pageNumber: number
 ): PagingConfig {
+  const requested = config.pageTable.find((entry) => entry.pageNumber === pageNumber);
+  if (!requested || (requested.present && requested.frameNumber !== null) ||
+      !Number.isInteger(config.totalFrames) || config.totalFrames < 1 ||
+      pageNumber < 0 || pageNumber * config.pageSize >= config.processSizeBytes) {
+    return config;
+  }
+
   const occupied = new Set(
     config.pageTable
       .filter((e) => e.present && e.frameNumber !== null)
@@ -126,7 +133,7 @@ export function resolvePageFault(
     }
   }
 
-  // Si todos los marcos están ocupados, reutiliza el marco 0 como reemplazo FIFO simple
+  // Si no hay marcos libres, se reemplaza el marco 0 (política simple, no FIFO).
   const targetFrame = freeFrame ?? 0;
 
   return {
@@ -134,7 +141,9 @@ export function resolvePageFault(
     pageTable: config.pageTable.map((entry) =>
       entry.pageNumber === pageNumber
         ? { ...entry, present: true, frameNumber: targetFrame }
-        : entry
+        : entry.present && entry.frameNumber === targetFrame
+          ? { ...entry, present: false, frameNumber: null }
+          : entry
     ),
   };
 }

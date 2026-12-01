@@ -30,7 +30,7 @@ export const CONTIGUOUS_PRESETS: ContiguousPreset[] = [
     id: "algoritmos-cuatro-huecos",
     name: "Comparativa de algoritmos",
     description:
-      "Cuatro huecos libres (100, 500, 200, 300 MB) ante una solicitud de 180 MB.",
+      "Cuatro huecos libres (100, 500, 200, 300 MB) ante solicitudes de 180 y 400 MB.",
     mode: "variable",
     algorithm: "best-fit",
     blocks: [
@@ -43,7 +43,10 @@ export const CONTIGUOUS_PRESETS: ContiguousPreset[] = [
       { id: "b-occ-3", label: "Sis-3", type: "process", sizeMB: 50, startAddr: 950, colorIndex: 6 },
       { id: "b-free-300", label: "Hueco D (300)", type: "free", sizeMB: 300, startAddr: 1000, colorIndex: null },
     ],
-    requests: [{ id: "req-1", name: "Solicitud 180 MB", sizeMB: 180, colorIndex: 0 }],
+    requests: [
+      { id: "req-1", name: "Solicitud 180 MB", sizeMB: 180, colorIndex: 0 },
+      { id: "req-2", name: "Solicitud 400 MB", sizeMB: 400, colorIndex: 1 },
+    ],
   },
   {
     id: "ram-100-mb",
